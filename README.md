@@ -1,12 +1,13 @@
 # Meow Decoder
 
+[![Try it](https://img.shields.io/badge/%F0%9F%90%B1%20Try%20it-in%20your%20browser-E9A23B)](https://atharv-iit-bombay.github.io/meow-decoder/)
 [![CI](https://github.com/ATHARV-IIT-BOMBAY/meow-decoder/actions/workflows/ci.yml/badge.svg)](https://github.com/ATHARV-IIT-BOMBAY/meow-decoder/actions/workflows/ci.yml)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ATHARV-IIT-BOMBAY/meow-decoder/blob/main/notebooks/try_meow_decoder.ipynb)
 [![Weights](https://img.shields.io/badge/%F0%9F%A4%97-Weights-blue)](https://huggingface.co/AtharvIITB/meow-decoder)
 [![Open dataset](https://img.shields.io/badge/%F0%9F%A4%97-Open%20cat%20meows-blue)](https://huggingface.co/datasets/AtharvIITB/open-cat-meows)
 [![License: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
 
-<img src="docs/demo.gif" alt="The Meow Decoder cat listening, then reacting to a hungry meow, a happy meow, a stressed meow and a purr" width="300" align="right">
+<img src="docs/demo.gif" alt="The Meow Decoder app on a phone: tap the cat, it listens to a meow and answers stressed or attention with the meow's pitch line, then a hungry cat, then a purr" width="300" align="right">
 
 **Record a meow. Get the likeliest reasons behind it, with percentages you can trust. Teach it your own cat and it learns that cat's voice.**
 
@@ -18,7 +19,13 @@ Every number here is measured on cats the model has never heard, because that's 
 
 <br clear="right">
 
-## New in v0.5.0
+## New in v0.6
+
+- **It runs in your browser** at [atharv-iit-bombay.github.io/meow-decoder](https://atharv-iit-bombay.github.io/meow-decoder/), with no server: the sound model, the pitch guess and teaching all run on your phone, and recordings never leave it ([details](#try-it-without-installing)).
+- **About 0.3 s an answer** on browsers with WebGPU, in a background worker, so the page never freezes. While it works, the cat thinks: a thought bubble, searching eyes, a twitching ear.
+- **It shows its reasoning:** the meow's pitch line under each untaught guess, and for the bundled samples, what was really happening and whether it guessed right.
+
+## New in v0.5
 
 - **Situation guesses that work on real recordings, a bit.** Tested on 179 openly licensed recordings people made at home ([below](#tested-on-real-recordings-from-the-internet)), the old guess was right 14% of the time: it had learned one lab's recording setup. For cats you haven't taught yet, it now guesses from the *shape of the meow's pitch*: rising meows tend to be about food, falling ones about stress, a pattern phoneticians found across many cats. On real recordings: **14% → 45%** first guess, 26% → 66% top two. Still a rough guess, and it says so.
 - **Hissing and yowling detectors trained on real recordings** (FSD50K and Freesound). Real hisses caught **5 → 9 of 13**, fights and mating calls **12 → 22 of 24**, and the hiss detector no longer fires on fans and steam.
@@ -111,6 +118,8 @@ pip install "meow-decoder @ git+https://github.com/ATHARV-IIT-BOMBAY/meow-decode
 The first run downloads about 1 GB of models from Hugging Face (AST, the bioacoustic BEATs encoder and the 5 MB classifier weights), then works offline. Every download is pinned to an exact revision, so an install keeps getting the same models. It runs fine on a laptop CPU (on Apple Silicon, AST also uses the GPU). A prediction takes about 0.2 seconds.
 
 ## The app
+
+![Four phone screenshots of the app: a stressed meow with its pitch line, a hungry cat, a purr, and teaching a cat called Biscuit](docs/screenshots.png)
 
 ```bash
 meow serve          # open http://localhost:8000
@@ -516,13 +525,14 @@ notebooks/           the Colab "Try it" notebook
 tests/               model-free tests, plus a browser test of the real page
 hf/model/            the Hugging Face model card
 hf/space/            Dockerfile and card for a Hugging Face Space
-docs/                demo GIF
+docs/                demo GIF, screenshots and the repo's social preview image
 ```
 
 ## Deploy it
 
 - **Your own machine, shared with a few people:** `meow serve --host 0.0.0.0` on your network, or `cloudflared tunnel` for an https link. Off `127.0.0.1` the server warns you, requires each browser's ID, limits each address to 30 predictions a minute, caps cats and taught meows, and decodes uploads with ffmpeg's file and network access switched off.
-- **Any server with Docker:** [`hf/space/Dockerfile`](hf/space/Dockerfile) builds a CPU image pinned to v0.4.0 that downloads the models at build time and serves on port 7860. Plan for 2–3 GB of RAM.
+- **GitHub Pages (free, no server):** push to `main` and [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes `meow_decoder/static` plus [`web/`](web/) as the browser-only app. Turn on Pages with "GitHub Actions" as the source.
+- **Any server with Docker:** [`hf/space/Dockerfile`](hf/space/Dockerfile) builds a CPU image pinned to the latest release that downloads the models at build time and serves on port 7860. Plan for 2–3 GB of RAM.
 - **Hugging Face Spaces:** the same folder works as a Docker Space, which now needs a Hugging Face PRO plan. Upload `hf/space/` as a Space.
 
 Use `--encoder ast` for a commercial deployment, and `--no-contrib` if you won't collect shared meows.
@@ -556,7 +566,8 @@ Use `--encoder ast` for a commercial deployment, and `--no-contrib` if you won't
 - **Real phone recordings** of new cats, labelled by their owners, to test the pitch guess properly (it rests on 5 clearly stressed and 3 attention meows) and to train a situation model that hears phones, not a lab.
 - **More situations for everyone**, starting with the quick picks, as shared meows from enough cats come in.
 - **Pain, fighting, mating and mother calls**, once there's data with many independent recordings per class.
-- **On-device inference** (ONNX in the browser), so audio never leaves your phone and the demo can run anywhere for free.
+- **Open-dataset sharing from the website.** The browser version can't share meows yet, since there's no server; a small opt-in upload would let anyone contribute labelled meows.
+- **Hissing on the website:** short hisses can be heard as hissing yet scored as "not much like a cat", which shows a contradictory warning.
 - **A PyPI release** for plain `pip install meow-decoder`.
 
 Ideas and help are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labelled "good first issue". Changes are listed in [CHANGELOG.md](CHANGELOG.md). Questions go to [Discussions](https://github.com/ATHARV-IIT-BOMBAY/meow-decoder/discussions).
